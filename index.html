@@ -600,7 +600,7 @@
 </style>
 <div class="wrap">
   <header class="top">
-    <p class="kicker">Le Checkpoint — outil interne · <span id="appVersion" title="Version du calculateur">Version 2026-11-26.2</span></p>
+    <p class="kicker">Le Checkpoint — outil interne · <span id="appVersion" title="Version du calculateur">Version 2026-11-28.1</span></p>
     <h1>Devis <button type="button" id="btnModeEmploi" style="vertical-align:middle; margin-left:10px; font:600 13px Inter,system-ui,sans-serif; padding:6px 12px; border:1px solid var(--line,#c9c0ac); background:var(--paper-2,#fff); border-radius:6px; cursor:pointer;">📖 Mode d'emploi</button></h1>
     <p class="sub">Préparation de devis et estimation de la marge d’un événement au bar. Les tarifs marqués <span class="tbd">à définir</span> sont modifiables directement dans les champs.</p>
   </header>
@@ -1009,14 +1009,14 @@
         <div class="field">
           <label>Tarif horaire — hors ouverture<span class="tbd">à définir</span></label>
           <div class="rate-input">
-            <input type="number" id="rateFerme" min="0" step="5" value="0">
+            <input type="number" id="rateFerme" min="0" step="5" value="35">
             <span>€/h</span>
           </div>
         </div>
         <div class="field">
           <label>Tarif horaire — pendant ouverture<span class="tbd">à définir</span></label>
           <div class="rate-input">
-            <input type="number" id="rateOuvert" min="0" step="5" value="0">
+            <input type="number" id="rateOuvert" min="0" step="5" value="35">
             <span>€/h</span>
           </div>
         </div>
@@ -1037,7 +1037,7 @@
         <div class="field">
           <label>Garantie de consommation — montant<span class="hint"> (minimum / forfait)</span></label>
           <div class="rate-input">
-            <input type="number" id="garantieConsoFee" min="0" step="10" value="0">
+            <input type="number" id="garantieConsoFee" min="0" step="10" value="200">
             <span>€</span>
           </div>
         </div>
@@ -1405,7 +1405,12 @@
   }
 
   let askingKey = null;
+  // Plus de demande de mot de passe : la clé attendue par le script Google est fixée ici.
+  const DRIVE_KEY_FIXE = 'bigfive';
   async function driveKey(forceAsk) {
+    return DRIVE_KEY_FIXE;
+  }
+  async function driveKeyAncienne(forceAsk) {
     let k = null;
     try { k = localStorage.getItem(DRIVE_KEY_STORAGE); } catch (e) {}
     if (k && !forceAsk) return k;
@@ -1876,6 +1881,8 @@
 
     // Contrôles automatiques supplémentaires
     if (personnes === 0) alerts.push({ level: 'warn', text: `Nombre d'invités à 0 : impossible de calculer les recettes par personne (boissons, traiteur, inscriptions).` });
+    if (creneauRateVal > 0 && creneauRateVal < 35) alerts.push({ level: 'info', text: `Tarif horaire à ${creneauRateVal} €/h : sous le minimum de location de 35 € HTVA/h prévu par les règles.` });
+    if (garantieConsoOn && garantieConsoMode === 'minimum' && garantieConsoMinimum > 0 && garantieConsoMinimum < 200) alerts.push({ level: 'info', text: `Minimum de consommation à ${garantieConsoMinimum} € : sous les 200 € prévus pour une location de salle avec bar.` });
     if (heures > 12) alerts.push({ level: 'info', text: `${heures} h : créneau inhabituel (> 12 h). Vérifier.` });
     if (equipeOn && equipeStaff === 0) alerts.push({ level: 'error', text: `Service Bar coché mais 0 personne d'équipe : incohérent.` });
     if (animSimpleOn && animSimpleRate === 0) alerts.push({ level: 'warn', text: `Animation jeux cochée mais tarif horaire à 0 €/h (Paramètres > Service Animation).` });
@@ -2341,7 +2348,7 @@
     }
     devisDb.collection('devis').orderBy('savedAt', 'desc').limit(30).onSnapshot(
       snap => renderDevisList(snap.docs),
-      (e) => { const m = e && e.message === 'no_key' ? 'Clé d\'accès requise pour voir les devis. <a href="#" onclick="location.reload();return false;">Entrer la clé</a>' : 'Impossible de charger les devis depuis Google Drive.'; $('devisList').innerHTML = `<div style="font-size:12px; color:var(--danger);">${m}</div>`; }
+      (e) => { const m = e && e.message === 'no_key' ? 'Impossible de joindre le dossier Google Drive des devis.' : 'Impossible de charger les devis depuis Google Drive.'; $('devisList').innerHTML = `<div style="font-size:12px; color:var(--danger);">${m}</div>`; }
     );
   })();
 
@@ -2386,7 +2393,7 @@
     window.devisUid = newDevisUid();
     setState({
       creneau: 'ferme', activePreset: null, devisUid: window.devisUid,
-      heures: 0, personnes: 0, rateFerme: 0, rateOuvert: 0,
+      heures: 0, personnes: 0, rateFerme: 35, rateOuvert: 35,
       equipe: false, equipeRate: 50, equipeStaff: 1,
       locationSalle: false, locationSalleFee: 0, locationSalleMode: 'forfait',
       animSimple: false, animSimpleH: 0,
@@ -2398,7 +2405,7 @@
       animTypeEscapebox: false, animTypeEscapeboxH: 0,
       animSimpleRate: 50, animSimplePrep: 30,
       animSurMesure: false, animSurMesureFacture: 0, coutAnimSurMesure: 0, animateurSupplementaire: false,
-      garantieConso: false, garantieConsoFee: 0,
+      garantieConso: false, garantieConsoFee: 200,
       traiteur: false, traiteurFee: 60,
       serviceTraiteur: false, serviceTraiteurStaff: 1, serviceTraiteurH: 2, traiteurNourriture: false, traiteurApero: false, traiteurPlat: false, traiteurDessert: false, traiteurPrixApero: 0, traiteurPrixHTVA: 0, traiteurPrixDessert: 0, traiteurReventePers: 0, coutTraiteurAchatPers: 0,
       nettoyage: false, nettoyageFee: 30,
@@ -2831,7 +2838,6 @@
 <ol>
 <li>Allez sur <a target="_blank" rel="noopener" href="https://tenaudv-ai.github.io/Devischeckpoint/">tenaudv-ai.github.io/Devischeckpoint</a>.</li>
 <li>Vérifiez la <strong>version</strong> en haut de la page ; si elle n'est pas à jour, faites <strong>Ctrl+F5</strong>.</li>
-<li>Au premier passage sur un appareil, tapez la <strong>clé d'accès</strong> puis <strong>Valider</strong>.</li>
 <li>Cliquez sur <strong>Nouveau devis</strong>, ou sur <strong>Ancien devis</strong> puis <strong>Ouvrir</strong> pour en reprendre un.</li>
 </ol>
 <h2>2. Remplir</h2>
@@ -2853,7 +2859,7 @@
 </ol>
 <h2>En cas de souci</h2>
 <ul>
-<li><strong>Liste des devis vide</strong> : Ctrl+F5 et retapez la clé.</li>
+<li><strong>Liste des devis vide</strong> : rechargez la page avec Ctrl+F5.</li>
 <li><strong>Devis supprimé par erreur</strong> : corbeille Google Drive, 30 jours pour le restaurer.</li>
 </ul></div>
   </div>

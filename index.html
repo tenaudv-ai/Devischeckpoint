@@ -600,7 +600,7 @@
 </style>
 <div class="wrap">
   <header class="top">
-    <p class="kicker">Le Checkpoint — outil interne · <span id="appVersion" title="Version du calculateur">Version 2026-11-28.1</span></p>
+    <p class="kicker">Le Checkpoint — outil interne · <span id="appVersion" title="Version du calculateur">Version 2026-11-29.1</span></p>
     <h1>Devis <button type="button" id="btnModeEmploi" style="vertical-align:middle; margin-left:10px; font:600 13px Inter,system-ui,sans-serif; padding:6px 12px; border:1px solid var(--line,#c9c0ac); background:var(--paper-2,#fff); border-radius:6px; cursor:pointer;">📖 Mode d'emploi</button></h1>
     <p class="sub">Préparation de devis et estimation de la marge d’un événement au bar. Les tarifs marqués <span class="tbd">à définir</span> sont modifiables directement dans les champs.</p>
   </header>
@@ -700,11 +700,11 @@
             <div class="radio-row">
               <label class="radio-opt">
                 <input type="radio" name="creneau" value="ferme" checked>
-                <span class="box"><strong>Hors ouverture</strong></span>
+                <span class="box"><strong>Location</strong><br><small>hors heures d'ouverture</small></span>
               </label>
               <label class="radio-opt">
                 <input type="radio" name="creneau" value="ouvert">
-                <span class="box"><strong>Pendant ouverture</strong></span>
+                <span class="box"><strong>Privatisation</strong><br><small>pendant les heures d'ouverture</small></span>
               </label>
             </div>
             <p style="font-size:12px; color:var(--ink-soft); margin:10px 0 0;">Les tarifs horaires se règlent dans <strong>Paramètres</strong>.</p>
@@ -1007,14 +1007,14 @@
 
         <div class="service-group">Service Bar</div>
         <div class="field">
-          <label>Tarif horaire — hors ouverture<span class="tbd">à définir</span></label>
+          <label>Tarif horaire — location (hors ouverture)<span class="tbd">à définir</span></label>
           <div class="rate-input">
             <input type="number" id="rateFerme" min="0" step="5" value="35">
             <span>€/h</span>
           </div>
         </div>
         <div class="field">
-          <label>Tarif horaire — pendant ouverture<span class="tbd">à définir</span></label>
+          <label>Tarif horaire — privatisation (pendant ouverture)<span class="tbd">à définir</span></label>
           <div class="rate-input">
             <input type="number" id="rateOuvert" min="0" step="5" value="35">
             <span>€/h</span>
@@ -1690,7 +1690,7 @@
     const prixDevis = base + garantieConsoFee + equipe + locationSalle + animSimple + animSurMesureFacture + traiteur + serviceTraiteur + traiteurReventeTotal + nettoyage + materiel;
 
     const items = [
-      { label: `${creneauChoix === 'ferme' ? 'Location privée du Checkpoint et Service Bar' : 'Accès bar'} (${heures}h × ${creneauRateVal}€)`, warn: tarifNonDefini ? '⚠ tarif à 0 €/h : à renseigner dans « Créneau »' : null, val: base, on: base > 0 },
+      { label: `${creneauChoix === 'ferme' ? 'Location du Checkpoint et Service Bar' : 'Privatisation du Checkpoint et Service Bar'} (${heures}h × ${creneauRateVal}€)`, warn: tarifNonDefini ? '⚠ tarif à 0 €/h : à renseigner dans « Créneau »' : null, val: base, on: base > 0 },
       { label: `Garantie de consommation (forfait)`, val: garantieConsoFee, on: garantieConsoOn && garantieConsoMode === 'forfait' },
       { label: `Présence équipe`, sub: `${equipeStaff}p. × ${heures}h × ${equipeRate}€`, val: equipe, on: $('equipe').checked },
       { label: `Location salle`, sub: locationSalleMode === 'heure' ? `${heures}h × ${locationSalleFeeVal}€/h` : `${locationSalleFeeVal}€ forfait`, val: locationSalle, on: locationSalleOn },
@@ -1706,7 +1706,7 @@
     // Détail pour le devis client — items avec TVA par poste (Matériel scindé)
     const tvaRate = id => parseFloat($(id).value) || 0;
     const clientItems = [
-      { label: `${creneauChoix === 'ferme' ? 'Location privée du Checkpoint et Service Bar' : 'Accès bar'} (${heures}h × ${creneauRateVal}€)`, val: base, on: base > 0, tva: tvaRate('tvaAccesBar'), group: 'Service Bar' },
+      { label: `${creneauChoix === 'ferme' ? 'Location du Checkpoint et Service Bar' : 'Privatisation du Checkpoint et Service Bar'} (${heures}h × ${creneauRateVal}€)`, val: base, on: base > 0, tva: tvaRate('tvaAccesBar'), group: 'Service Bar' },
       { label: `Garantie de consommation (forfait)`, val: garantieConsoFee, on: garantieConsoOn && garantieConsoMode === 'forfait', tva: tvaRate('tvaAccesBar'), group: 'Service Bar' },
       { label: `Présence équipe`, sub: `${equipeStaff}p. × ${heures}h × ${equipeRate}€`, val: equipe, on: $('equipe').checked, tva: tvaRate('tvaEquipe'), group: 'Service Bar' },
       { label: `Location salle`, sub: locationSalleMode === 'heure' ? `${heures}h × ${locationSalleFeeVal}€/h` : `${locationSalleFeeVal}€ forfait`, val: locationSalle, on: locationSalleOn, tva: tvaRate('tvaLocationSalle'), group: 'Service Bar' },
@@ -1859,9 +1859,9 @@
     const equipeOn = $('equipe').checked;
     const alerts = [];
     const serviceBarAutreCoche = equipeOn || locationSalleOn || garantieConsoOn;
-    if (tarifNonDefini && serviceBarAutreCoche) alerts.push({ level: 'error', text: `Le tarif horaire « ${creneauChoix === 'ferme' ? 'hors ouverture' : 'pendant ouverture'} » est à 0 €/h alors qu'une prestation Service Bar est cochée : le renseigner dans « Paramètres > Service Bar ».` });
+    if (tarifNonDefini && serviceBarAutreCoche) alerts.push({ level: 'error', text: `Le tarif horaire « ${creneauChoix === 'ferme' ? 'location (hors ouverture)' : 'privatisation (pendant ouverture)'} » est à 0 €/h alors qu'une prestation Service Bar est cochée : le renseigner dans « Paramètres > Service Bar ».` });
     if (heures === 0) alerts.push({ level: 'error', text: `Le nombre d'heures est à 0.` });
-    if (creneauChoix === 'ferme' && !nettoyageOn) alerts.push({ level: 'warn', text: `Hors ouverture, le nettoyage n'est pas coché : personne d'autre ne passe derrière.` });
+    if (creneauChoix === 'ferme' && !nettoyageOn) alerts.push({ level: 'warn', text: `Location hors ouverture : le nettoyage n'est pas coché : personne d'autre ne passe derrière.` });
     if (creneauChoix === 'ouvert' && (equipeOn || nettoyageOn) && !(window.activePreset === 'teambuilding' && !window.presetDirty)) alerts.push({ level: 'warn', text: `Pendant l'ouverture, l'équipe et le nettoyage sont normalement décochés : confirmer qu'ils sont voulus.` });
     if (locationSalleOn && locationSalleFeeVal === 0) alerts.push({ level: 'warn', text: `Location salle cochée à 0 €.` });
     const materielAZero = [];
@@ -1965,7 +1965,7 @@
 
     // Résumés affichés dans l'en-tête des accordéons quand ils sont fermés
     const sH = $('summHoraires');
-    if (sH) sH.textContent = heures > 0 ? `${heures} h ${creneauChoix === 'ferme' ? 'hors ouverture' : 'pendant ouverture'}` : 'à renseigner';
+    if (sH) sH.textContent = heures > 0 ? `${heures} h — ${creneauChoix === 'ferme' ? 'location' : 'privatisation'}` : 'à renseigner';
     const sI = $('summInvites');
     if (sI) sI.textContent = personnes > 0 ? `${personnes} invités` : 'à renseigner';
     const sT = $('summType');
@@ -2488,7 +2488,7 @@
       const dDate = fmtDate($('devisDate').value) || new Date().toLocaleDateString('fr-BE');
       doc.text(pdfSafe(`Date du devis : ${dDate}${refTxt ? ' — Réf. ' + refTxt : ''}`), 15, y); y += 6;
       const evDate = fmtDate($('eventDate').value);
-      doc.text(pdfSafe(`${evDate ? 'Événement le ' + evDate + ' — ' : ''}${c.heures} h — ${c.personnes} invités — ${c.creneauChoix === 'ferme' ? 'hors ouverture' : 'pendant ouverture'}`), 15, y); y += 6;
+      doc.text(pdfSafe(`${evDate ? 'Événement le ' + evDate + ' — ' : ''}${c.heures} h — ${c.personnes} invités — ${c.creneauChoix === 'ferme' ? 'location hors heures d\'ouverture' : 'privatisation pendant les heures d\'ouverture'}`), 15, y); y += 6;
       const clientLines = [$('clientName').value.trim(), ...$('clientAddress').value.split('\n').map(s => s.trim()), $('clientEmail').value.trim()].filter(Boolean);
       if (clientLines.length) {
         y += 4;
@@ -2562,7 +2562,7 @@
         doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(0);
         const eur2 = v => v.toFixed(2).replace('.', ',') + ' €';
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(30);
-        const msg = `Minimum de consommation de ${eur2(c.garantieConsoMinimum)} dans le cadre de la privatisation. Les boissons sont consommées au bar et facturées aux tarifs habituels du Checkpoint. Si la consommation est inférieure à ${eur2(c.garantieConsoMinimum)}, la différence est facturée pour atteindre le minimum. Si elle dépasse ${eur2(c.garantieConsoMinimum)}, seul le montant réellement consommé est facturé : aucun supplément n'est ajouté.`;
+        const msg = `Minimum de consommation de ${eur2(c.garantieConsoMinimum)} dans le cadre de la ${c.creneauChoix === 'ferme' ? 'location' : 'privatisation'}. Les boissons sont consommées au bar et facturées aux tarifs habituels du Checkpoint. Si la consommation est inférieure à ${eur2(c.garantieConsoMinimum)}, la différence est facturée pour atteindre le minimum. Si elle dépasse ${eur2(c.garantieConsoMinimum)}, seul le montant réellement consommé est facturé : aucun supplément n'est ajouté.`;
         doc.splitTextToSize(pdfSafe(msg), 180).forEach(l => { ensureSpace(4); doc.text(l, 15, y); y += 4; });
         doc.setTextColor(0); y += 4;
       }
@@ -2648,7 +2648,7 @@
       <h2 style="font-family:'Fraunces',serif; font-weight:600; font-size:22px; margin:0 0 4px;">Le Checkpoint — Proposition de devis</h2>
       <div style="font-size:14px; color:#1f2a3c; margin-bottom:4px;">${esc(name)}</div>
       <div style="font-size:12.5px; color:#5b6472;">Date du devis : ${esc(dDate)}${refTxt ? ' — Réf. ' + esc(refTxt) : ''}</div>
-      <div style="font-size:12.5px; color:#5b6472; margin-bottom:16px;">${evDate ? 'Événement le ' + esc(evDate) + ' — ' : ''}${c.heures} h — ${c.personnes} invités — ${c.creneauChoix === 'ferme' ? 'hors ouverture' : 'pendant ouverture'}</div>
+      <div style="font-size:12.5px; color:#5b6472; margin-bottom:16px;">${evDate ? 'Événement le ' + esc(evDate) + ' — ' : ''}${c.heures} h — ${c.personnes} invités — ${c.creneauChoix === 'ferme' ? 'location hors heures d\'ouverture' : 'privatisation pendant les heures d\'ouverture'}</div>
       ${clientLines.length ? `<div style="margin-bottom:16px;"><div style="font-weight:600; font-size:12px; margin-bottom:4px;">Client</div>${clientLines.map(l => `<div style="font-size:13px;">${esc(l)}</div>`).join('')}</div>` : ''}
       <div style="font-weight:600; font-size:14px; margin:18px 0 8px; padding-bottom:4px; border-bottom:1px solid #c9c0ac; display:flex; justify-content:space-between;"><span>Prestations prévues</span><span style="font-size:11px; color:#5b6472; font-weight:400;">Montants TVA comprise</span></div>
       ${(() => {
@@ -2671,7 +2671,7 @@
         <span>${esc(fmt(c.totalTVAC))}</span>
       </div>
       ${c.acompte > 0 ? `<div style="display:flex; justify-content:space-between; margin-top:8px; font-size:13px; font-weight:600;"><span>Acompte de 30 % à la commande</span><span>${esc(fmt(c.acompte))}</span></div><div style="display:flex; justify-content:space-between; font-size:13px;"><span>Solde à payer</span><span>${esc(fmt(c.totalTVAC - c.acompte))}</span></div>` : ''}
-      ${c.garantieConsoMinimum > 0 ? `<div style="margin-top:12px; padding:10px 12px; background:#f6f1e3; border-left:3px solid #c88a2e; border-radius:4px; font-size:12.5px; color:#1f2a3c;">${(() => { const eur2 = v => v.toFixed(2).replace('.', ',') + ' €'; return `<span>${esc(`Minimum de consommation de ${eur2(c.garantieConsoMinimum)} dans le cadre de la privatisation. Les boissons sont consommées au bar et facturées aux tarifs habituels du Checkpoint. Si la consommation est inférieure à ${eur2(c.garantieConsoMinimum)}, la différence est facturée pour atteindre le minimum. Si elle dépasse ${eur2(c.garantieConsoMinimum)}, seul le montant réellement consommé est facturé : aucun supplément n'est ajouté.`)}</span>`; })()}</div>` : ''}
+      ${c.garantieConsoMinimum > 0 ? `<div style="margin-top:12px; padding:10px 12px; background:#f6f1e3; border-left:3px solid #c88a2e; border-radius:4px; font-size:12.5px; color:#1f2a3c;">${(() => { const eur2 = v => v.toFixed(2).replace('.', ',') + ' €'; return `<span>${esc(`Minimum de consommation de ${eur2(c.garantieConsoMinimum)} dans le cadre de la ${c.creneauChoix === 'ferme' ? 'location' : 'privatisation'}. Les boissons sont consommées au bar et facturées aux tarifs habituels du Checkpoint. Si la consommation est inférieure à ${eur2(c.garantieConsoMinimum)}, la différence est facturée pour atteindre le minimum. Si elle dépasse ${eur2(c.garantieConsoMinimum)}, seul le montant réellement consommé est facturé : aucun supplément n'est ajouté.`)}</span>`; })()}</div>` : ''}
       ${userNotes ? `<div style="margin-top:16px; font-size:12.5px; color:#1f2a3c;"><strong>Notes et conditions</strong><div style="white-space:pre-wrap; margin-top:4px;">${esc(userNotes)}</div></div>` : ''}
       ${(() => { const props = $('traiteurADefinir').checked ? $('traiteurADefinirTexte').value.split('\n').map(l => l.trim()).filter(Boolean) : []; return props.length ? `<div style="margin-top:16px; font-size:12.5px; color:#1f2a3c;"><strong>Traiteur à définir — propositions</strong><div style="font-size:11px; color:#5b6472; font-style:italic; margin:2px 0 4px;">À choisir ultérieurement avec vous. Ces propositions ne sont pas comprises dans le total ci-dessus. Prix TVA comprise.</div>${(() => { let html = '', open = false; props.forEach(l => { if (l.startsWith('#')) { if (open) html += '</ul>'; html += `<div style="font-weight:600; margin-top:8px;">${esc(l.replace(/^#+\s*/, ''))}</div>`; open = false; } else { if (!open) { html += '<ul style="margin:2px 0 0; padding-left:18px;">'; open = true; } html += `<li>${esc(l.replace(/^[•\-*]\s*/, ''))}</li>`; } }); return html + (open ? '</ul>' : ''); })()}</div>` : ''; })()}
       <div style="margin-top:14px; font-size:11px; color:#5b6472; font-style:italic;">Les consommations éventuelles sont à régler sur place, sauf accord contraire précisé au devis.</div>
@@ -2717,7 +2717,7 @@
       const vDate = new Date(devisDateTxt ? $('devisDate').value : Date.now());
       vDate.setDate(vDate.getDate() + 30);
       doc.text(pdfSafe('Validité : ' + vDate.toLocaleDateString('fr-BE') + ' (30 j)'), 15, y); y += 6;
-      doc.text(pdfSafe(`${c.heures} h — ${c.personnes} invités — ${c.creneauChoix === 'ferme' ? 'hors ouverture' : 'pendant ouverture'}`), 15, y); y += 10;
+      doc.text(pdfSafe(`${c.heures} h — ${c.personnes} invités — ${c.creneauChoix === 'ferme' ? 'location hors heures d\'ouverture' : 'privatisation pendant les heures d\'ouverture'}`), 15, y); y += 10;
 
       const block = (title, lines, totalLabel, totalVal) => {
         ensureSpace(14);
@@ -2805,8 +2805,8 @@
 <h2>Les règles à retenir</h2>
 <h3>Créneau et location</h3>
 <ul>
-<li><strong>Le client réserve tout le Checkpoint</strong> → cochez <strong>Hors ouverture</strong>.</li>
-<li><strong>Le client vient pendant nos heures d'ouverture</strong> → cochez <strong>Pendant ouverture</strong>.</li>
+<li><strong>Location du local en dehors des heures d'ouverture</strong> → cochez <strong>Location</strong>.</li>
+<li><strong>Privatisation du local pendant les heures d'ouverture</strong> → cochez <strong>Privatisation</strong>.</li>
 <li><strong>Atelier</strong> → location minimum <strong>35 € HTVA par heure</strong> : vérifiez que le tarif horaire dans Paramètres n'est pas en dessous.</li>
 <li><strong>Location de salle avec bar</strong> → location minimum <strong>35 € HTVA par heure</strong>, plus <strong>Garantie de consommation</strong> en mode minimum de <strong>200 €</strong>.</li>
 </ul>
@@ -2843,7 +2843,7 @@
 <h2>2. Remplir</h2>
 <ol>
 <li><strong>Client et devis</strong> : intitulé, client, e-mail, date de l'événement. Sous <strong>▸ Détails du devis</strong> : notes et case <strong>Acompte de 30 %</strong>.</li>
-<li><strong>Heures, invités, créneau</strong> : Hors ouverture ou Pendant ouverture (voir les règles), ou un forfait (Anniversaire, Atelier…).</li>
+<li><strong>Heures, invités, créneau</strong> : Location ou Privatisation (voir les règles), ou un forfait (Anniversaire, Atelier…).</li>
 <li><strong>Prestations</strong> : cochez ce que le client prend, service par service (Bar, Animation, Traiteur, Matériel, Entretien), en suivant les règles ci-dessus.</li>
 <li><strong>Traiteur à définir</strong> (facultatif) : une proposition par ligne avec son prix client, <code>#</code> au début d'une ligne pour un titre. Affiché en fin de devis, hors total.</li>
 </ol>
